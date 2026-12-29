@@ -21,7 +21,7 @@ bazel_dep(name = "opus_rt")
 git_override(
     module_name = "opus_rt",
     remote = "https://github.com/discordRT/opus.git",
-    tag = "v0.1.0",
+    tag = "v0.2.0",
 )
 ```
 
