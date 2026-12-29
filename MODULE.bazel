@@ -13,5 +13,5 @@ bazel_dep(name = "discord_rt", dev_dependency = True)
 git_override(
     module_name = "discord_rt",
     remote = "https://github.com/discordRT/discord.rt.git",
-    tag = "v0.4.1",
+    tag = "v0.4.2",
 )
