@@ -1,0 +1,2 @@
+* text=auto eol=lf
+*.rt linguist-language=Rust linguist-detectable=true

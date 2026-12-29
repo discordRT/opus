@@ -1,0 +1,17 @@
+module(
+    name = "opus_rt",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)
+
+bazel_dep(name = "discord_rt", dev_dependency = True)
+git_override(
+    module_name = "discord_rt",
+    remote = "https://github.com/discordRT/discord.rt.git",
+    tag = "v0.3.0",
+)

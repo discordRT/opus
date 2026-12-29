@@ -1,0 +1,94 @@
+const SAMPLES_PER_MILLISECOND: u64 = 48;
+
+#[derive(Drop, Clone, Copy, Debug)]
+pub struct OpusPacer {
+    origin_ms: u64,
+    started: bool,
+    sent_samples: u64,
+}
+
+impl OpusPacer {
+    pub fn new() -> OpusPacer {
+        OpusPacer { origin_ms: 0, started: false, sent_samples: 0 }
+    }
+
+    pub fn start(&mut self, now_ms: u64) {
+        self.origin_ms = now_ms;
+        self.started = true;
+        self.sent_samples = 0;
+    }
+
+    pub fn stop(&mut self) {
+        self.started = false;
+    }
+
+    pub fn is_started(&self) -> bool {
+        self.started
+    }
+
+    pub fn sent_samples(&self) -> u64 {
+        self.sent_samples
+    }
+
+    pub fn next_at(&self) -> u64 {
+        self.origin_ms + self.sent_samples / SAMPLES_PER_MILLISECOND
+    }
+
+    pub fn is_due(&self, now_ms: u64) -> bool {
+        self.started && now_ms >= self.next_at()
+    }
+
+    pub fn advance(&mut self, samples: u32) {
+        self.sent_samples += samples as u64;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::OpusPacer;
+
+    #[test]
+    fn pacer_waits_for_start() {
+        let pacer = OpusPacer::new();
+        assert!(!pacer.is_started());
+        assert!(!pacer.is_due(1000));
+    }
+
+    #[test]
+    fn pacer_spaces_20_ms_packets() {
+        let mut pacer = OpusPacer::new();
+        pacer.start(500);
+        assert!(pacer.is_due(500));
+        pacer.advance(960);
+        assert_eq!(pacer.next_at(), 520);
+        assert!(!pacer.is_due(519));
+        assert!(pacer.is_due(520));
+        pacer.advance(960);
+        assert_eq!(pacer.next_at(), 540);
+        assert_eq!(pacer.sent_samples(), 1920);
+    }
+
+    #[test]
+    fn pacer_does_not_drift_with_2_5_ms_packets() {
+        let mut pacer = OpusPacer::new();
+        pacer.start(0);
+        let mut index: u32 = 0;
+        while index < 400 {
+            pacer.advance(120);
+            index += 1;
+        }
+        assert_eq!(pacer.next_at(), 1000);
+    }
+
+    #[test]
+    fn pacer_restarts_from_zero() {
+        let mut pacer = OpusPacer::new();
+        pacer.start(0);
+        pacer.advance(2880);
+        pacer.stop();
+        assert!(!pacer.is_due(10000));
+        pacer.start(7000);
+        assert_eq!(pacer.next_at(), 7000);
+        assert_eq!(pacer.sent_samples(), 0);
+    }
+}
