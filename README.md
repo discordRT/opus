@@ -10,7 +10,6 @@ opus is a [Rattle][rattle] library for [Opus][opus-codec] audio. It reads Ogg Op
 - `ogg` ([source][ogg-source]) - Ogg pages and packets: checksums, packets that cross pages, resynchronization and several streams in one file
 - `header` ([source][header-source]) - The `OpusHead` and `OpusTags` headers: channels, pre-skip, gain, channel mapping and comments
 - `packet` ([source][packet-source]) - What an Opus packet says about itself: mode, bandwidth, channels, frames and samples
-- `pacer` ([source][pacer-source]) - When to send the next packet so audio plays at its real speed
 
 ## Installation
 
@@ -49,7 +48,7 @@ loop {
 
 A stream that arrives in pieces works the same way: call `feed` with each piece, read packets until `NeedData`, and call `finish` at the end.
 
-The [`play`][play-source] example is a bot that joins a voice channel, sends each packet to discord.rt with the pacer and leaves when the file ends:
+The [`play`][play-source] example is a bot that joins a voice channel, sends each packet to discord.rt and leaves when the file ends. The call times the packets inside discord.rt:
 
 ```sh
 DISCORD_TOKEN=your-token DISCORD_GUILD_ID=your-server DISCORD_CHANNEL_ID=your-voice-channel DISCORD_AUDIO_FILE=/path/to/song.opus bazel run //examples/play
@@ -92,6 +91,5 @@ If something in the library is unclear or is not working for you, join our [Disc
 [ogg-source]: src/all/ogg.rt
 [header-source]: src/all/header.rt
 [packet-source]: src/all/packet.rt
-[pacer-source]: src/all/pacer.rt
 [play-source]: examples/play/src/main.rt
 [inspect-source]: examples/inspect/src/main.rt
